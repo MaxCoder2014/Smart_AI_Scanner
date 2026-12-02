@@ -2,513 +2,822 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Smart AI Garbage Scanner</title>
+<title>Smart AI Garbage Scanner</title>
 
-  <!-- AI Libraries -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #071b16, #123c2d);
-      color: white;
-      min-height: 100vh;
-      padding: 30px 15px;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #071b16, #123c2d);
+  color: white;
+  min-height: 100vh;
+  padding: 30px 15px;
+}
 
-    .container {
-      max-width: 650px;
-      margin: 30px auto;
-      padding: 30px;
-      background: rgba(255,255,255,0.09);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 22px;
-      text-align: center;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-    }
+.container {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 30px;
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
 
-    h1 {
-      font-size: 32px;
-      margin-bottom: 12px;
-      color: #69f0ae;
-    }
+h1 {
+  font-size: 32px;
+  margin-bottom: 12px;
+  color: #69f0ae;
+}
 
-    .subtitle {
-      color: #d0e7dc;
-      margin-bottom: 25px;
-      line-height: 1.5;
-    }
+.subtitle {
+  color: #d0e7dc;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
 
-    .upload-area {
-      border: 2px dashed #69f0ae;
-      padding: 30px 15px;
-      border-radius: 15px;
-      margin-bottom: 20px;
-      background: rgba(105,240,174,0.06);
-    }
+.upload-area, .camera-area {
+  border: 2px dashed #69f0ae;
+  padding: 25px 15px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  background: rgba(105,240,174,0.06);
+}
 
-    input[type="file"] {
-      width: 100%;
-      margin-top: 15px;
-      color: white;
-    }
+.upload-area p {
+  margin-top: 10px;
+  color: #d0e7dc;
+}
 
-    #previewImage {
-      max-width: 100%;
-      max-height: 300px;
-      object-fit: contain;
-      border-radius: 15px;
-      margin: 20px auto;
-      display: block;
-    }
+input[type="file"] {
+  width: 100%;
+  margin-top: 15px;
+  color: white;
+}
 
-    button {
-      background: #00c878;
-      color: #06251a;
-      border: none;
-      padding: 15px 30px;
-      border-radius: 30px;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-      margin-top: 10px;
-    }
+#previewImage, #camera {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 15px;
+  margin: 20px auto;
+}
 
-    button:hover:not(:disabled) {
-      background: #69f0ae;
-      transform: scale(1.03);
-    }
+#previewImage {
+  display: block;
+}
 
-    button:disabled {
-      background: #777;
-      color: #ddd;
-      cursor: not-allowed;
-    }
+button {
+  background: #00c878;
+  color: #06251a;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  margin: 7px 3px;
+}
 
-    #status {
-      margin: 22px 0;
-      color: #b9f6ca;
-      line-height: 1.5;
-    }
+button:hover:not(:disabled) {
+  background: #69f0ae;
+  transform: scale(1.03);
+}
 
-    .result {
-      margin-top: 25px;
-      padding: 25px;
-      border-radius: 15px;
-      color: white;
-      text-align: center;
-    }
+button:disabled {
+  background: #777;
+  color: #ddd;
+  cursor: not-allowed;
+}
 
-    .blue {
-      background: #1565c0;
-    }
+#status {
+  margin: 22px 0;
+  color: #b9f6ca;
+  line-height: 1.5;
+}
 
-    .black {
-      background: #303030;
-      border: 1px solid #777;
-    }
+.result {
+  margin-top: 25px;
+  padding: 25px;
+  border-radius: 15px;
+  color: white;
+  text-align: center;
+}
 
-    .green {
-      background: #218838;
-    }
+.blue {
+  background: #1565c0;
+}
 
-    .result h2 {
-      font-size: 27px;
-      margin-bottom: 12px;
-    }
+.black {
+  background: #303030;
+  border: 1px solid #777;
+}
 
-    .result p {
-      margin: 10px 0;
-      line-height: 1.5;
-    }
+.green {
+  background: #218838;
+}
 
-    .confidence {
-      font-weight: bold;
-      color: #fff;
-    }
+.result h2 {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
 
-    .footer {
-      margin-top: 25px;
-      color: #b0c9bc;
-      font-size: 13px;
-    }
+.result p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
 
-    [hidden] {
-      display: none !important;
-    }
-  </style>
+.confidence {
+  font-weight: bold;
+  color: #fff;
+}
+
+.footer {
+  margin-top: 25px;
+  color: #b0c9bc;
+  font-size: 13px;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
 </head>
 
 <body>
 
-  <main class="container">
+<main class="container">
 
-    <h1>♻️ Smart AI Scanner</h1>
+  <h1>♻️ Smart AI Scanner</h1>
 
-    <p class="subtitle">
-      Use artificial intelligence to identify garbage
-      and find the correct recycling bin!
-    </p>
+  <p class="subtitle">
+    Use artificial intelligence to identify garbage
+    and find the correct recycling bin!
+  </p>
 
-    <div class="upload-area">
+  <!-- IMAGE UPLOAD -->
 
-      <h2>📸 Upload Your Garbage Image</h2>
+  <div class="upload-area">
 
-      <p style="margin-top:10px;color:#d0e7dc;">
-        Choose an image of an item you want to classify.
-      </p>
+    <h2>📁 Upload Garbage Image</h2>
 
-      <input
-        type="file"
-        id="imageInput"
-        accept="image/*"
-      >
+    <p>Choose an image you want to classify.</p>
 
-    </div>
-
-    <img
-      id="previewImage"
-      alt="Garbage image preview"
-      hidden
+    <input
+      type="file"
+      id="imageInput"
+      accept="image/*"
     >
 
-    <button id="scanButton" disabled>
-      🤖 Scan Garbage
-    </button>
+  </div>
 
-    <p id="status" role="status" aria-live="polite">
-      Loading AI model...
+  <!-- CAMERA SECTION -->
+
+  <div class="camera-area">
+
+    <h2>📷 Live Camera Scanner</h2>
+
+    <p style="margin-top:10px;color:#d0e7dc;">
+      Or use your camera to capture garbage.
     </p>
 
-    <section id="result" class="result" hidden>
+    <video
+      id="camera"
+      autoplay
+      playsinline
+      hidden>
+    </video>
 
-      <h2 id="binName"></h2>
+    <canvas id="cameraCanvas" hidden></canvas>
 
-      <p id="binDescription"></p>
+    <div>
+      <button id="startCameraButton">
+        📷 Open Camera
+      </button>
 
-      <p id="confidence" class="confidence"></p>
+      <button id="captureButton" disabled>
+        📸 Capture
+      </button>
 
-    </section>
+      <button id="switchCameraButton" disabled>
+        🔄 Switch Camera
+      </button>
 
-    <p class="footer">
-      Powered by Google Teachable Machine AI
-      <br>
-      Smart AI Garbage Scanner © 2026
-    </p>
+      <button id="stopCameraButton" disabled>
+        ❌ Stop Camera
+      </button>
+    </div>
 
-  </main>
+  </div>
 
-  <script>
-    // =====================================
-    // SMART AI GARBAGE SCANNER
-    // =====================================
+  <!-- IMAGE PREVIEW -->
 
-    const MODEL_URL =
-      "https://teachablemachine.withgoogle.com/models/rEjkYVFsX/";
+  <img
+    id="previewImage"
+    alt="Garbage image preview"
+    hidden
+  >
 
-    let model = null;
-    let selectedImage = null;
-    let scanning = false;
+  <!-- SCAN BUTTON -->
 
-    // HTML elements
-    const imageInput =
-      document.getElementById("imageInput");
+  <button id="scanButton" disabled>
+    🤖 Scan Garbage
+  </button>
 
-    const previewImage =
-      document.getElementById("previewImage");
+  <p id="status" role="status" aria-live="polite">
+    Loading AI model...
+  </p>
 
-    const scanButton =
-      document.getElementById("scanButton");
+  <!-- RESULT -->
 
-    const statusText =
-      document.getElementById("status");
+  <section id="result" class="result" hidden>
 
-    const resultBox =
-      document.getElementById("result");
+    <h2 id="binName"></h2>
 
-    const binName =
-      document.getElementById("binName");
+    <p id="binDescription"></p>
 
-    const binDescription =
-      document.getElementById("binDescription");
+    <p id="confidence" class="confidence"></p>
 
-    const confidenceText =
-      document.getElementById("confidence");
+  </section>
 
-    // Garbage bin information
-    const binInformation = {
-      "Blue Bin": {
-        icon: "🔵",
-        color: "blue",
-        description:
-          "This item belongs in the BLUE BIN. It is recyclable material."
-      },
+  <p class="footer">
+    Powered by Google Teachable Machine AI
+    <br>
+    Smart AI Garbage Scanner © 2026
+  </p>
 
-      "Black Bin": {
-        icon: "⚫",
-        color: "black",
-        description:
-          "This item belongs in the BLACK BIN. It is general garbage."
-      },
+</main>
 
-      "Green Bin": {
-        icon: "🟢",
-        color: "green",
-        description:
-          "This item belongs in the GREEN BIN. It is organic waste."
-      }
-    };
+<script>
 
-    // =====================================
-    // LOAD AI MODEL
-    // =====================================
+// =====================================
+// SMART AI GARBAGE SCANNER
+// =====================================
 
-    async function loadModel() {
-      try {
-        statusText.textContent =
-          "⏳ Loading AI model...";
+const MODEL_URL =
+"https://teachablemachine.withgoogle.com/models/rEjkYVFsX/";
 
-        if (typeof tmImage === "undefined") {
-          throw new Error(
-            "Teachable Machine library not found."
-          );
-        }
+let model = null;
+let selectedImage = null;
+let scanning = false;
 
-        model = await tmImage.load(
-          MODEL_URL + "model.json",
-          MODEL_URL + "metadata.json"
-        );
+let cameraStream = null;
+let currentFacingMode = "environment";
 
-        console.log("AI model loaded!");
-        console.log("Classes:", model.getClassLabels());
+// HTML ELEMENTS
 
-        statusText.textContent =
-          "✅ AI Scanner Ready! Upload an image.";
+const imageInput =
+document.getElementById("imageInput");
 
-        scanButton.disabled = !selectedImage;
+const previewImage =
+document.getElementById("previewImage");
 
-      } catch (error) {
-        console.error("Model loading error:", error);
+const scanButton =
+document.getElementById("scanButton");
 
-        statusText.textContent =
-          "❌ AI model failed to load. Check your model URL and internet connection.";
-      }
+const statusText =
+document.getElementById("status");
+
+const resultBox =
+document.getElementById("result");
+
+const binName =
+document.getElementById("binName");
+
+const binDescription =
+document.getElementById("binDescription");
+
+const confidenceText =
+document.getElementById("confidence");
+
+const camera =
+document.getElementById("camera");
+
+const cameraCanvas =
+document.getElementById("cameraCanvas");
+
+const startCameraButton =
+document.getElementById("startCameraButton");
+
+const captureButton =
+document.getElementById("captureButton");
+
+const switchCameraButton =
+document.getElementById("switchCameraButton");
+
+const stopCameraButton =
+document.getElementById("stopCameraButton");
+
+// BIN INFORMATION
+
+const binInformation = {
+
+  "Blue Bin": {
+    icon: "🔵",
+    color: "blue",
+    description:
+    "This item belongs in the BLUE BIN. It is recyclable material."
+  },
+
+  "Black Bin": {
+    icon: "⚫",
+    color: "black",
+    description:
+    "This item belongs in the BLACK BIN. It is general garbage."
+  },
+
+  "Green Bin": {
+    icon: "🟢",
+    color: "green",
+    description:
+    "This item belongs in the GREEN BIN. It is organic waste."
+  }
+
+};
+
+// =====================================
+// LOAD AI MODEL
+// =====================================
+
+async function loadModel() {
+
+  try {
+
+    statusText.textContent =
+    "⏳ Loading AI model...";
+
+    if (typeof tmImage === "undefined") {
+      throw new Error("Teachable Machine library not found.");
     }
 
-    // =====================================
-    // IMAGE UPLOAD AND PREVIEW
-    // =====================================
+    model = await tmImage.load(
+      MODEL_URL + "model.json",
+      MODEL_URL + "metadata.json"
+    );
 
-    imageInput.addEventListener("change", function(event) {
+    console.log("AI model loaded!");
 
-      const file = event.target.files[0];
+    console.log("Classes:", model.getClassLabels());
 
-      if (!file) return;
+    statusText.textContent =
+    "✅ AI Scanner Ready! Upload or capture an image.";
 
-      if (!file.type.startsWith("image/")) {
-        statusText.textContent =
-          "Please upload a valid image.";
+    scanButton.disabled = !selectedImage;
 
-        return;
-      }
+  } catch (error) {
 
-      if (file.size > 10 * 1024 * 1024) {
-        statusText.textContent =
-          "Image must be smaller than 10 MB.";
+    console.error("Model loading error:", error);
 
-        return;
-      }
+    statusText.textContent =
+    "❌ AI model failed to load. Check your internet connection and model URL.";
 
-      selectedImage = file;
+  }
 
-      scanButton.disabled = true;
-      resultBox.hidden = true;
+}
 
-      const imageURL = URL.createObjectURL(file);
+// =====================================
+// IMAGE UPLOAD
+// =====================================
 
-      previewImage.onload = function() {
+imageInput.addEventListener("change", function(event) {
 
-        URL.revokeObjectURL(imageURL);
+  const file = event.target.files[0];
 
-        previewImage.hidden = false;
+  if (!file) return;
 
-        scanButton.disabled = !model;
+  if (!file.type.startsWith("image/")) {
 
-        statusText.textContent = model
-          ? "✅ Image ready! Click Scan Garbage."
-          : "Image ready! Waiting for AI model...";
+    statusText.textContent =
+    "Please upload a valid image.";
 
-      };
+    imageInput.value = "";
+    return;
 
-      previewImage.onerror = function() {
+  }
 
-        URL.revokeObjectURL(imageURL);
+  if (file.size > 10 * 1024 * 1024) {
 
-        selectedImage = null;
+    statusText.textContent =
+    "Image must be smaller than 10 MB.";
 
-        scanButton.disabled = true;
+    imageInput.value = "";
+    return;
 
-        statusText.textContent =
-          "Could not display this image.";
+  }
 
-      };
+  selectedImage = file;
 
-      previewImage.src = imageURL;
+  scanButton.disabled = true;
+  resultBox.hidden = true;
+
+  const imageURL = URL.createObjectURL(file);
+
+  previewImage.onload = function() {
+
+    URL.revokeObjectURL(imageURL);
+
+    previewImage.hidden = false;
+
+    scanButton.disabled = !model || scanning;
+
+    statusText.textContent = model
+      ? "✅ Image ready! Click Scan Garbage."
+      : "Image ready! Waiting for AI model...";
+
+  };
+
+  previewImage.onerror = function() {
+
+    URL.revokeObjectURL(imageURL);
+
+    selectedImage = null;
+    scanButton.disabled = true;
+
+    statusText.textContent =
+    "Could not display this image.";
+
+  };
+
+  previewImage.src = imageURL;
+
+});
+
+// =====================================
+// OPEN CAMERA
+// =====================================
+
+async function startCamera() {
+
+  try {
+
+    stopCamera();
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+      throw new Error(
+        "Camera requires HTTPS or localhost."
+      );
+
+    }
+
+    cameraStream =
+    await navigator.mediaDevices.getUserMedia({
+
+      video: {
+        facingMode: {
+          ideal: currentFacingMode
+        }
+      },
+
+      audio: false
 
     });
 
-    // =====================================
-    // SCAN GARBAGE
-    // =====================================
+    camera.srcObject = cameraStream;
 
-    async function scanGarbage() {
+    camera.hidden = false;
 
-      if (!model) {
-        statusText.textContent =
-          "AI model is not ready yet.";
+    await camera.play();
 
-        return;
-      }
+    startCameraButton.disabled = true;
+    captureButton.disabled = false;
+    switchCameraButton.disabled = false;
+    stopCameraButton.disabled = false;
 
-      if (
-        !selectedImage ||
-        !previewImage.complete ||
-        previewImage.naturalWidth === 0
-      ) {
-        statusText.textContent =
-          "Please upload an image first.";
+    statusText.textContent =
+    "📷 Camera ready! Point it at your garbage.";
 
-        return;
-      }
+  } catch (error) {
 
-      if (scanning) return;
+    console.error("Camera error:", error);
 
-      scanning = true;
-      scanButton.disabled = true;
+    statusText.textContent =
+    "❌ Cannot access camera. Allow camera permission and use HTTPS or localhost.";
 
-      try {
+    stopCamera();
 
-        statusText.textContent =
-          "🤖 AI is analyzing your garbage...";
+  }
 
-        resultBox.hidden = true;
+}
 
-        const predictions =
-          await model.predict(previewImage);
+// =====================================
+// CAPTURE PHOTO
+// =====================================
 
-        if (!predictions || predictions.length === 0) {
-          throw new Error("No AI predictions received.");
-        }
+function capturePhoto() {
 
-        predictions.sort(
-          (a, b) => b.probability - a.probability
-        );
+  if (!cameraStream ||
+      !camera.videoWidth ||
+      !camera.videoHeight) {
 
-        console.log("Predictions:", predictions);
+    statusText.textContent =
+    "Camera is not ready.";
 
-        const bestPrediction = predictions[0];
+    return;
 
-        const label =
-          bestPrediction.className.trim();
+  }
 
-        const confidence =
-          bestPrediction.probability;
+  const context =
+  cameraCanvas.getContext("2d");
 
-        displayResult(label, confidence);
+  cameraCanvas.width = camera.videoWidth;
+  cameraCanvas.height = camera.videoHeight;
 
-      } catch (error) {
+  context.drawImage(
+    camera,
+    0,
+    0,
+    cameraCanvas.width,
+    cameraCanvas.height
+  );
 
-        console.error("Scanning error:", error);
+  cameraCanvas.toBlob(function(blob) {
 
-        statusText.textContent =
-          "❌ Scan failed. Please try again.";
-
-      } finally {
-
-        scanning = false;
-
-        scanButton.disabled = !model || !selectedImage;
-
-      }
-    }
-
-    // =====================================
-    // DISPLAY RESULTS
-    // =====================================
-
-    function displayResult(label, confidence) {
-
-      const bin = binInformation[label];
-
-      if (!bin) {
-
-        resultBox.hidden = true;
-
-        statusText.textContent =
-          "Unknown category: " + label +
-          ". Check your Teachable Machine class names.";
-
-        console.warn(
-          "Expected categories:",
-          Object.keys(binInformation)
-        );
-
-        return;
-      }
-
-      resultBox.className =
-        "result " + bin.color;
-
-      binName.textContent =
-        bin.icon + " " + label;
-
-      binDescription.textContent =
-        bin.description;
-
-      confidenceText.textContent =
-        "AI Confidence: " +
-        (confidence * 100).toFixed(1) + "%";
-
-      resultBox.hidden = false;
+    if (!blob) {
 
       statusText.textContent =
-        "✅ Garbage scan completed!";
+      "❌ Failed to capture photo.";
+
+      return;
 
     }
 
-    // =====================================
-    // BUTTON EVENT
-    // =====================================
-
-    scanButton.addEventListener(
-      "click",
-      scanGarbage
+    selectedImage = new File(
+      [blob],
+      "camera-garbage.jpg",
+      { type: "image/jpeg" }
     );
 
-    // =====================================
-    // START APPLICATION
-    // =====================================
+    imageInput.value = "";
 
-    scanButton.disabled = true;
+    const imageURL = URL.createObjectURL(blob);
 
-    previewImage.hidden = true;
+    previewImage.onload = function() {
+
+      URL.revokeObjectURL(imageURL);
+
+      previewImage.hidden = false;
+
+      resultBox.hidden = true;
+
+      scanButton.disabled = !model || scanning;
+
+      statusText.textContent = model
+        ? "✅ Photo captured! Click Scan Garbage."
+        : "Photo captured! Waiting for AI model...";
+
+    };
+
+    previewImage.onerror = function() {
+
+      URL.revokeObjectURL(imageURL);
+
+      selectedImage = null;
+      scanButton.disabled = true;
+
+      statusText.textContent =
+      "Could not load captured photo.";
+
+    };
+
+    previewImage.src = imageURL;
+
+  }, "image/jpeg", 0.95);
+
+}
+
+// =====================================
+// SWITCH CAMERA
+// =====================================
+
+async function switchCamera() {
+
+  currentFacingMode =
+  currentFacingMode === "environment"
+    ? "user"
+    : "environment";
+
+  await startCamera();
+
+}
+
+// =====================================
+// STOP CAMERA
+// =====================================
+
+function stopCamera() {
+
+  if (cameraStream) {
+
+    cameraStream.getTracks().forEach(track => {
+      track.stop();
+    });
+
+    cameraStream = null;
+
+  }
+
+  camera.srcObject = null;
+  camera.hidden = true;
+
+  startCameraButton.disabled = false;
+  captureButton.disabled = true;
+  switchCameraButton.disabled = true;
+  stopCameraButton.disabled = true;
+
+}
+
+// =====================================
+// SCAN GARBAGE
+// =====================================
+
+async function scanGarbage() {
+
+  if (!model) {
+
+    statusText.textContent =
+    "AI model is not ready yet.";
+
+    return;
+
+  }
+
+  if (
+    !selectedImage ||
+    !previewImage.complete ||
+    previewImage.naturalWidth === 0
+  ) {
+
+    statusText.textContent =
+    "Please upload or capture an image first.";
+
+    return;
+
+  }
+
+  if (scanning) return;
+
+  scanning = true;
+
+  scanButton.disabled = true;
+
+  try {
+
+    statusText.textContent =
+    "🤖 AI is analyzing your garbage...";
 
     resultBox.hidden = true;
 
-    loadModel();
+    const predictions =
+    await model.predict(previewImage);
 
-  </script>
+    if (!predictions || predictions.length === 0) {
+
+      throw new Error("No AI predictions received.");
+
+    }
+
+    predictions.sort(
+      (a, b) => b.probability - a.probability
+    );
+
+    console.log("Predictions:", predictions);
+
+    const bestPrediction = predictions[0];
+
+    const label =
+    bestPrediction.className.trim();
+
+    const confidence =
+    bestPrediction.probability;
+
+    displayResult(label, confidence);
+
+  } catch (error) {
+
+    console.error("Scanning error:", error);
+
+    statusText.textContent =
+    "❌ Scan failed. Please try again.";
+
+  } finally {
+
+    scanning = false;
+
+    scanButton.disabled = !model || !selectedImage;
+
+  }
+
+}
+
+// =====================================
+// DISPLAY RESULTS
+// =====================================
+
+function displayResult(label, confidence) {
+
+  const bin = binInformation[label];
+
+  if (!bin) {
+
+    resultBox.hidden = true;
+
+    statusText.textContent =
+    "Unknown category: " + label +
+    ". Check your Teachable Machine class names.";
+
+    console.warn(
+      "Expected categories:",
+      Object.keys(binInformation)
+    );
+
+    return;
+
+  }
+
+  resultBox.className =
+  "result " + bin.color;
+
+  binName.textContent =
+  bin.icon + " " + label;
+
+  binDescription.textContent =
+  bin.description;
+
+  confidenceText.textContent =
+  "AI Confidence: " +
+  (confidence * 100).toFixed(1) + "%";
+
+  resultBox.hidden = false;
+
+  statusText.textContent =
+  "✅ Garbage scan completed!";
+
+}
+
+// =====================================
+// BUTTON EVENTS
+// =====================================
+
+scanButton.addEventListener(
+  "click",
+  scanGarbage
+);
+
+startCameraButton.addEventListener(
+  "click",
+  startCamera
+);
+
+captureButton.addEventListener(
+  "click",
+  capturePhoto
+);
+
+switchCameraButton.addEventListener(
+  "click",
+  switchCamera
+);
+
+stopCameraButton.addEventListener(
+  "click",
+  stopCamera
+);
+
+// STOP CAMERA WHEN LEAVING PAGE
+
+window.addEventListener(
+  "pagehide",
+  stopCamera
+);
+
+// =====================================
+// START APPLICATION
+// =====================================
+
+scanButton.disabled = true;
+
+previewImage.hidden = true;
+
+resultBox.hidden = true;
+
+loadModel();
+
+</script>
 
 </body>
 </html>
